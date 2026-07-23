@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizizz Style - Game Math Integer</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --quizizz-purple: #461a42;
+      --quizizz-dark-bg: #221028;
+      --quizizz-card: #2d1832;
+      --quizizz-accent: #8854d0;
+      --quizizz-pink: #d63031;
+      --quizizz-btn: #8854d0;
+      --quizizz-btn-hover: #706fd3;
+      --quizizz-green: #2ed573;
+      --quizizz-red: #ff4757;
+      --quizizz-yellow: #ffa502;
+      --quizizz-cyan: #00d2d3;
+      --text-white: #ffffff;
+      --text-muted: #b2bec3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+    
+    body {
+      background: radial-gradient(circle at center, #3c1b3e 0%, #170919 100%);
+      color: var(--text-white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    /* Container utama gaya Quizizz Card */
+    .app-card {
+      background: rgba(45, 24, 50, 0.95);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      width: 100%;
+      max-width: 680px;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header Brand */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .brand-title {
+      font-family: 'Fredoka', cursive;
+      font-size: 32px;
+      background: linear-gradient(135deg, #a55eea, #00d2d3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Form Login Style Quizizz */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .input-quizizz {
+      width: 100%;
+      padding: 14px 18px;
+      background: #1e0e22;
+      border: 2px solid #4a2752;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    .input-quizizz:focus {
+      border-color: var(--quizizz-cyan);
+      box-shadow: 0 0 15px rgba(0, 210, 211, 0.3);
+    }
+    select.input-quizizz option {
+      background: #1e0e22;
+      color: #fff;
+    }
+
+    /* Button Styling */
+    .btn-quizizz {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Fredoka', cursive;
+      font-size: 20px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-transform: uppercase;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #9b59b6 0%, #8e44ad 100%);
+      color: #fff;
+      box-shadow: 0 6px 0 #5e2a73, 0 10px 20px rgba(0,0,0,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #5e2a73, 0 12px 24px rgba(0,0,0,0.5);
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #5e2a73;
+    }
+
+    .btn-secondary {
+      background: #3b1d42;
+      color: #fff;
+      box-shadow: 0 5px 0 #241029;
+      margin-top: 15px;
+    }
+    .btn-secondary:hover {
+      background: #4a2752;
+    }
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #241029;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ff4757 0%, #ff6b81 100%);
+      color: white;
+      box-shadow: 0 4px 0 #b32b38;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 12px;
+      width: auto;
+    }
+
+    /* Game Top Stats Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-avatar {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #00d2d3, #54a0ff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Timer Box Bar */
+    .timer-container {
+      background: rgba(255, 71, 87, 0.15);
+      border: 2px solid var(--quizizz-red);
+      border-radius: 14px;
+      padding: 10px 16px;
+      text-align: center;
+      font-family: 'Fredoka', cursive;
+      font-size: 20px;
+      color: #ff6b81;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: pulse 2s infinite;
+    }
+
+    /* Live Controls Switch */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* Score Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stat-card .val {
+      font-family: 'Fredoka', cursive;
+      font-size: 26px;
+      margin-top: 2px;
+    }
+    .val-correct { color: var(--quizizz-green); }
+    .val-wrong { color: var(--quizizz-red); }
+    .val-score { color: var(--quizizz-yellow); }
+
+    /* Question Box Quizizz Style */
+    .question-box {
+      background: #1d0c21;
+      border-radius: 20px;
+      padding: 25px;
+      border: 2px solid #53235b;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .question-box::before {
+      content: 'SOAL CERITA';
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      background: var(--quizizz-accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .question-text {
+      font-size: 18px;
+      line-height: 1.6;
+      font-weight: 700;
+      color: #f1f2f6;
+      margin-bottom: 20px;
+    }
+
+    /* Leaderboard Styling */
+    .leaderboard-card {
+      background: #18091c;
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid #4a2154;
+    }
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    .leaderboard-table th {
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 10px;
+      border-bottom: 2px solid #35163d;
+      text-align: left;
+    }
+    .leaderboard-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #2d1434;
+      font-size: 15px;
+    }
+    .rank-num {
+      font-family: 'Fredoka', cursive;
+      font-size: 18px;
+      width: 30px;
+    }
+    .top-1 { color: #f1c40f; }
+    .top-2 { color: #bdc3c7; }
+    .top-3 { color: #e67e22; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <!-- Brand Title -->
+    <div class="brand-header">
+      <div class="brand-title"><i class="fa-solid fa-bolt"></i> Game Matematika</div>
+      <p style="font-size: 13px; color: var(--text-muted); font-weight: 700;">Operasi Bilangan Bulat Interaktif</p>
+    </div>
+
+    <!-- Screen 1: Login -->
+    <div id="loginScreen">
+      <form id="loginForm">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Nama Lengkap</label>
+          <input type="text" id="nama" class="input-quizizz" placeholder="Masukkan nama kamu..." required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-graduation-cap"></i> Kelas</label>
+          <input type="text" id="kelas" class="input-quizizz" placeholder="Contoh: XII SIJA" required autocomplete="off">
+        </div>
+        <div class="controls-grid">
+          <div class="form-group">
+            <label><i class="fa-solid fa-language"></i> Bahasa</label>
+            <select id="bahasa" class="input-quizizz">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-layer-group"></i> Kesulitan</label>
+            <select id="kesulitan" class="input-quizizz">
+              <option value="rendah">Rendah (Easy)</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-quizizz btn-primary">Mulai Game <i class="fa-solid fa-play"></i></button>
+      </form>
+    </div>
+
+    <!-- Screen 2: Game Screen -->
+    <div id="gameScreen" class="hidden">
+      <!-- Player Header -->
+      <div class="top-bar">
+        <div class="player-badge">
+          <div class="player-avatar"><i class="fa-solid fa-gamepad"></i></div>
+          <div>
+            <div id="playerNama" style="font-weight: 900; font-size: 16px; color: #fff;">Nama</div>
+            <div id="playerKelas" style="font-size: 12px; color: var(--quizizz-cyan); font-weight: 700;">Kelas</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn-quizizz btn-danger"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+
+      <!-- Timer Box -->
+      <div class="timer-container">
+        <i class="fa-solid fa-stopwatch"></i> SISA WAKTU: <span id="timerDisplay">60:00</span>
+      </div>
+
+      <!-- Live Controls (Switch level/language anytime) -->
+      <div class="controls-grid">
+        <div>
+          <select id="gameKesulitan" class="input-quizizz" style="padding: 8px 12px; font-size: 13px;">
+            <option value="rendah">Rendah (Easy)</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div>
+          <select id="gameBahasa" class="input-quizizz" style="padding: 8px 12px; font-size: 13px;">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span style="font-size: 11px; font-weight: 800; color: var(--text-muted);">BENAR</span>
+          <div id="correctCount" class="val val-correct">0</div>
+        </div>
+        <div class="stat-card">
+          <span style="font-size: 11px; font-weight: 800; color: var(--text-muted);">SALAH</span>
+          <div id="wrongCount" class="val val-wrong">0</div>
+        </div>
+        <div class="stat-card">
+          <span style="font-size: 11px; font-weight: 800; color: var(--text-muted);">SKOR</span>
+          <div id="totalScore" class="val val-score">0</div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="question-box">
+        <p class="question-text" id="questionText">Memuat soal cerita...</p>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <input type="number" id="userAnswer" class="input-quizizz" placeholder="Ketik jawabanmu di sini..." autocomplete="off">
+        </div>
+        <button id="submitAnswerBtn" class="btn-quizizz btn-primary" style="margin-top: 15px;"><i class="fa-solid fa-paper-plane"></i> Kirim Jawaban</button>
+      </div>
+
+      <!-- Leaderboard Toggle -->
+      <button id="toggleLeaderboardBtn" class="btn-quizizz btn-secondary"><i class="fa-solid fa-trophy"></i> Lihat Papan Peringkat Kelas</button>
+
+      <!-- Leaderboard Section -->
+      <div id="leaderboardSection" class="leaderboard-card hidden">
+        <h3 style="font-family: 'Fredoka', cursive; color: var(--quizizz-yellow); text-align: center; margin-bottom: 15px;">
+          <i class="fa-solid fa-crown"></i> PERINGKAT LIVE KELAS
+        </h3>
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Level</th>
+              <th>Skor</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = window.location.origin;
+
+    // State Variables
+    let currentUser = null;
+    let currentQuestion = null;
+    let stats = { correct: 0, wrong: 0, score: 0 };
+    let timerInterval = null;
+    let timeRemaining = 60 * 60; // 60 Menit
+    let syncInterval = null;
+    let cheatWarnings = 0; // Fitur Anti Curang
+
+    // Elements
+    const loginScreen = document.getElementById('loginScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const loginForm = document.getElementById('loginForm');
+    const questionText = document.getElementById('questionText');
+    const userAnswer = document.getElementById('userAnswer');
+    const submitAnswerBtn = document.getElementById('submitAnswerBtn');
+    const correctCount = document.getElementById('correctCount');
+    const wrongCount = document.getElementById('wrongCount');
+    const totalScore = document.getElementById('totalScore');
+    const playerNama = document.getElementById('playerNama');
+    const playerKelas = document.getElementById('playerKelas');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const toggleLeaderboardBtn = document.getElementById('toggleLeaderboardBtn');
+    const leaderboardSection = document.getElementById('leaderboardSection');
+    const leaderboardBody = document.getElementById('leaderboardBody');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const gameKesulitan = document.getElementById('gameKesulitan');
+    const gameBahasa = document.getElementById('gameBahasa');
+
+    // Login Event (Kirim ke Database Node.js)
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('nama').value.trim();
+      const kelas = document.getElementById('kelas').value.trim();
+      const level = document.getElementById('kesulitan').value;
+      const bahasa = document.getElementById('bahasa').value;
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama, kelas, level })
+        });
+        
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Gagal Login");
+          return;
+        }
+
+        currentUser = {
+          id: data.player.id,
+          nama: data.player.nama,
+          kelas: data.player.kelas,
+          kesulitan: level,
+          bahasa: bahasa
+        };
+
+        gameKesulitan.value = currentUser.kesulitan;
+        gameBahasa.value = currentUser.bahasa;
+
+        stats = { correct: data.player.benar || 0, wrong: data.player.salah || 0, score: data.player.skor || 0 };
+        updateScoreUI();
+
+        loginScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+
+        playerNama.textContent = currentUser.nama;
+        playerKelas.textContent = currentUser.kelas;
+
+        cheatWarnings = 0; // Reset peringatan curang
+        startTimer(60 * 60);
+        generateNewQuestion();
+        
+        // Synchronize Database & Check Kick Status (Setiap 3 detik)
+        syncInterval = setInterval(syncDatabaseAndLeaderboard, 3000);
+        syncDatabaseAndLeaderboard();
+
+      } catch (err) {
+        alert("Gagal terhubung ke Server Database!");
+      }
+    });
+
+    // Fitur Anti-Curang (Pindah Tab / Buka Google)
+    document.addEventListener('visibilitychange', handleAntiCheat);
+    window.addEventListener('blur', handleAntiCheat);
+
+    function handleAntiCheat() {
+      if (!currentUser) return; // Hanya berfungsi jika sedang bermain
+      
+      if (document.hidden || !document.hasFocus()) {
+        cheatWarnings++;
+        if (cheatWarnings >= 2) {
+          alert('🚫 KAMU TERDETEKSI MEMBUKA TAB LAIN / GOOGLE!\nKamu dikeluarkan dari game secara otomatis.');
+          logout();
+        } else {
+          alert(`⚠️ PERINGATAN (1/2)!\nDilarang membuka tab lain, Google, atau aplikasi lain saat game berlangsung!`);
+        }
+      }
+    }
+
+    // Timer Logic
+    function startTimer(duration) {
+      clearInterval(timerInterval);
+      timeRemaining = duration;
+
+      timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeRemaining / 60);
+        let seconds = timeRemaining % 60;
+
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+
+        timerDisplay.textContent = `${minutes}:${seconds}`;
+
+        if (--timeRemaining < 0) {
+          clearInterval(timerInterval);
+          alert('⏰ WAKTU HABIS! Sesi pengerjaan 60 menit telah selesai.');
+          userAnswer.disabled = true;
+          submitAnswerBtn.disabled = true;
+          questionText.textContent = "Waktu pengerjaan telah selesai! Silakan lihat papan peringkat.";
+        }
+      }, 1000);
+    }
+
+    // Live Change Controls
+    gameKesulitan.addEventListener('change', () => {
+      currentUser.kesulitan = gameKesulitan.value;
+      saveScore();
+      generateNewQuestion();
+    });
+
+    gameBahasa.addEventListener('change', () => {
+      currentUser.bahasa = gameBahasa.value;
+      generateNewQuestion();
+    });
+
+    // Logout Event
+    logoutBtn.onclick = logout;
+
+    async function logout() {
+      clearInterval(timerInterval);
+      clearInterval(syncInterval);
+      
+      if (currentUser) {
+        try {
+          await fetch(`${SERVER_URL}/api/logout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: currentUser.id })
+          });
+        } catch(e) {
+          console.error("Gagal mengirim status logout");
+        }
+      }
+
+      cheatWarnings = 0;
+      currentUser = null;
+      userAnswer.value = '';
+      userAnswer.disabled = false;
+      submitAnswerBtn.disabled = false;
+      gameScreen.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+      leaderboardSection.classList.add('hidden');
+    }
+
+    // Question Generator
+    function getRandomInt(min, max) {
+      let num = Math.floor(Math.random() * (max - min + 1)) + min;
+      return num === 0 ? 1 : num;
+    }
+
+    function generateNewQuestion() {
+      if (timeRemaining <= 0) return;
+      const level = currentUser.kesulitan;
+      const lang = currentUser.bahasa;
+      let a, b, c, ans, text;
+
+      if (level === 'rendah') {
+        a = getRandomInt(-15, 20);
+        b = getRandomInt(-10, 15);
+        const op = Math.random() > 0.5 ? '+' : '-';
+        ans = op === '+' ? a + b : a - b;
+
+        if (lang === 'id') {
+          if (op === '+') {
+            text = `Suhu udara di suatu kota pada pagi hari adalah ${a}°C. Pada siang hari suhu naik sebesar ${b}°C. Berapakah suhu udara pada siang hari?`;
+          } else {
+            text = `Sebuah kapal selam berada pada kedalaman ${Math.abs(a)} meter di bawah permukaan laut (${a}). Kapal tersebut kemudian turun lagi sejauh ${Math.abs(b)} meter. Berapakah posisi kedalaman kapal sekarang?`;
+            ans = a - Math.abs(b);
+          }
+        } else {
+          if (op === '+') {
+            text = `The morning temperature in a city is ${a}°C. By afternoon, the temperature rises by ${b}°C. What is the temperature in the afternoon?`;
+          } else {
+            text = `A submarine is currently at a depth of ${a} meters. It then dives down an additional ${Math.abs(b)} meters. What is the submarine's new depth position?`;
+            ans = a - Math.abs(b);
+          }
+        }
+      } else if (level === 'medium') {
+        a = getRandomInt(-25, 25);
+        b = getRandomInt(-12, 12);
+        c = getRandomInt(-10, 20);
+        ans = a + (b * c);
+
+        if (lang === 'id') {
+          text = `Budi memiliki tabungan sebesar Rp${a * 1000}. Setiap minggu selama ${Math.abs(c)} minggu, ia ${b < 0 ? 'mengeluarkan uang' : 'menabung'} sebesar Rp${Math.abs(b) * 1000} per minggu. Berapa total saldo tabungan Budi sekarang (dalam ribuan rupiah)?`;
+        } else {
+          text = `Budi has an initial balance of ${a} dollars. For ${Math.abs(c)} weeks, he ${b < 0 ? 'withdraws' : 'deposits'} ${Math.abs(b)} dollars each week. What is Budi's final balance?`;
+        }
+      } else { // Hard (Poin jawaban benar selalu positif)
+        a = getRandomInt(10, 50);
+        b = getRandomInt(2, 5);
+        c = getRandomInt(-20, 20);
+        ans = (a * b) - c;
+
+        if (lang === 'id') {
+          text = `Dalam tes matematika, setiap jawaban benar diberi nilai +${b} poin. Jika seorang siswa berhasil menjawab ${a} soal dengan benar dan memiliki denda/penyesuaian poin sebesar ${c}, hitunglah total nilai akhir siswa tersebut! [Rumus: (${a} × ${b}) - (${c})]`;
+        } else {
+          text = `In a math quiz, each correct answer gains +${b} points. A student correctly answers ${a} questions, but incurs a penalty/adjustment of ${c} points. Calculate the student's final total score! [Formula: (${a} × ${b}) - (${c})]`;
+        }
+      }
+
+      currentQuestion = { text, answer: ans };
+      questionText.textContent = currentQuestion.text;
+      userAnswer.value = '';
+      userAnswer.focus();
+    }
+
+    // Answer Checking
+    submitAnswerBtn.addEventListener('click', checkAnswer);
+    userAnswer.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+
+    function checkAnswer() {
+      if (timeRemaining <= 0) return;
+      const val = parseInt(userAnswer.value);
+      if (isNaN(val)) return;
+
+      if (val === currentQuestion.answer) {
+        stats.correct++;
+        stats.score += 10;
+        alert('🎉 JAWABAN BENAR! (+10 Skor)');
+      } else {
+        stats.wrong++;
+        stats.score = Math.max(0, stats.score - 5);
+        alert(`❌ JAWABAN SALAH!\nJawaban yang benar adalah: ${currentQuestion.answer}`);
+      }
+
+      updateScoreUI();
+      saveScore();
+      generateNewQuestion();
+    }
+
+    function updateScoreUI() {
+      correctCount.textContent = stats.correct;
+      wrongCount.textContent = stats.wrong;
+      totalScore.textContent = stats.score;
+    }
+
+    // Simpan Skor ke Backend Database
+    async function saveScore() {
+      if (!currentUser) return;
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/update-score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: currentUser.id,
+            benar: stats.correct,
+            salah: stats.wrong,
+            skor: stats.score,
+            level: currentUser.kesulitan
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok && data.error && data.error.includes("dikeluarkan")) {
+          alert("❌ Kamu telah dikeluarkan dari game oleh Admin/Guru!");
+          logout();
+        }
+      } catch (e) {
+        console.error("Gagal sinkron database.");
+      }
+    }
+
+    // Sync Database & Check Kick Status
+    async function syncDatabaseAndLeaderboard() {
+      if (!currentUser) return;
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/admin/players`);
+        const players = await res.json();
+
+        // Cek apakah pemain ini di-kick oleh Admin
+        const myData = players.find(p => p.id === currentUser.id);
+        if (myData && myData.status === 'kicked') {
+          alert("❌ Kamu telah dikeluarkan dari game oleh Admin/Guru!");
+          logout();
+          return;
+        }
+
+        renderLeaderboard(players);
+      } catch (e) {
+        console.error("Gagal memperbarui peringkat.");
+      }
+    }
+
+    function renderLeaderboard(list) {
+      list.sort((a, b) => b.skor - a.skor);
+      leaderboardBody.innerHTML = '';
+
+      if (list.length === 0) {
+        leaderboardBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada data peringkat</td></tr>`;
+        return;
+      }
+
+      list.forEach((item, index) => {
+        let rankClass = index === 0 ? 'top-1' : index === 1 ? 'top-2' : index === 2 ? 'top-3' : '';
+        let rankIcon = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="rank-num ${rankClass}">${rankIcon}</td>
+          <td><b>${item.nama}</b></td>
+          <td>${item.kelas}</td>
+          <td><span style="text-transform:capitalize;">${item.level}</span></td>
+          <td><b style="color:var(--quizizz-cyan);">${item.skor}</b></td>
+        `;
+        leaderboardBody.appendChild(tr);
+      });
+    }
+
+    toggleLeaderboardBtn.addEventListener('click', () => {
+      leaderboardSection.classList.toggle('hidden');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Admin - Monitoring Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Nunito', sans-serif; background: #170919; color: #fff; padding: 20px; }
+    .container { max-width: 900px; margin: auto; background: #2d1832; padding: 25px; border-radius: 16px; border: 1px solid #4a2154; }
+    h1 { color: #00d2d3; text-align: center; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 12px; text-align: center; border-bottom: 1px solid #4a2154; }
+    th { background: #3b1d42; color: #ffa502; }
+    .btn-kick { background: #ff4757; color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .btn-kick:hover { background: #ff6b81; }
+    .badge-kicked { color: #ff4757; font-weight: bold; }
+    .badge-active { color: #2ed573; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>👑 Dashboard Admin Monitoring</h1>
+    <p style="text-align:center; color: #b2bec3;">Data siswa akan diperbarui secara otomatis secara Real-time setiap 3 detik.</p>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nama Siswa</th>
+          <th>Kelas</th>
+          <th>Level</th>
+          <th>Benar</th>
+          <th>Salah</th>
+          <th>Skor</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="playerTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:3000';
+
+    async function loadPlayers() {
+      try {
+        const res = await fetch(`${SERVER_URL}/api/admin/players`);
+        const players = await res.json();
+        
+        const tbody = document.getElementById('playerTableBody');
+        tbody.innerHTML = '';
+
+        players.forEach(p => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td><b>${p.nama}</b></td>
+            <td>${p.kelas}</td>
+            <td>${p.level}</td>
+            <td style="color:#2ed573">${p.benar}</td>
+            <td style="color:#ff4757">${p.salah}</td>
+            <td><b style="color:#ffa502">${p.skor}</b></td>
+            <td>${p.status === 'active' ? '<span class="badge-active">Aktif</span>' : '<span class="badge-kicked">Kicked</span>'}</td>
+            <td>
+              ${p.status === 'active' ? `<button class="btn-kick" onclick="kickPlayer(${p.id})">Kick / Keluar</button>` : '-'}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error("Gagal mengambil data siswa", e);
+      }
+    }
+
+    async function kickPlayer(id) {
+      if (confirm("Apakah kamu yakin ingin mengeluarkan siswa ini dari game?")) {
+        await fetch(`${SERVER_URL}/api/admin/kick`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        loadPlayers();
+      }
+    }
+
+    // Auto-refresh setiap 3 detik
+    setInterval(loadPlayers, 3000);
+    loadPlayers();
+  </script>
+</body>
+</html>
